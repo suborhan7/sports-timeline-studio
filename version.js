@@ -1,1 +1,1 @@
-self.STUDIO_VERSION = 'v28';
+self.STUDIO_VERSION = 'v29';

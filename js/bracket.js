@@ -83,9 +83,12 @@
     const hasHl = has(d.headline), hasQ = has(d.question);
     const qH = hasQ ? (CB < 1200 ? 130 : 190) : 0, hH = hasHl ? (CB < 1200 ? 62 : 80) : 0;
     const qY = CB - 46 - qH, hY = qY - hH - (hasQ && hasHl ? 6 : 0);
-    const top = has(d.sub) ? 330 : 290, bot = (hasHl || hasQ ? hY : CB) - 34;
+    const top = has(d.sub) ? 380 : 320, bot = (hasHl || hasQ ? hY : CB) - 34;
     const W = 1000, Hr = Math.max(260, bot - top), X0 = 40;
-    const head = sec('head', `<div class="pt-head bk-head" style="${box(60, 110, 960, top - 140)}">${ph(0, 0, 0, 140, 140, 'crest inl')}<div><div class="xi-team" data-fit="w" data-min=".35">${P(d.title)}</div>${has(d.sub) ? `<div class="band">${P(d.sub)}</div>` : ''}</div></div>`);
+    // the title sits under the corner logo and is centred on the whole poster; a tournament logo joins it in the middle,
+    // and the empty "add logo" spot stays out of the way at the left so it never pushes the title off centre
+    const logo = c.has(0) ? ph(0, 0, 0, 120, 120, 'crest inl') : `<div class="bk-addlogo">${ph(0, 0, 0, 100, 100, 'crest inl')}</div>`;
+    const head = sec('head', `<div class="bk-head" style="${box(40, 175, 1000, top - 185)}"><div class="bk-tl">${c.has(0) ? logo : ''}<div class="xi-team" data-fit="w" data-min=".35">${P(d.title)}</div></div>${has(d.sub) ? `<div class="band">${P(d.sub)}</div>` : ''}${c.has(0) ? '' : logo}</div>`);
     const tail = sec('headline', `<div class="bk-hl" data-fit="w" data-min=".4" style="${box(60, hY, 960, hH)}">${P(d.headline)}</div>`, hasHl)
       + sec('question', `<div class="bk-q" data-fit data-min=".35" style="${box(60, qY, 960, qH)}">${T(d.question)}</div>`, hasQ);
 
