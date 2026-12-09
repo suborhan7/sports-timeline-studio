@@ -455,13 +455,19 @@
       data: { title: 'পয়েন্ট টেবিল', group: 'ফিফা বিশ্বকাপ ২০২৬ · গ্রুপ এ', head: 'দল | ম্যাচ | জয় | ড্র | হার | ব্যবধান | পয়েন্ট',
         rows: 'আর্জেন্টিনা | 3 | 2 | 1 | 0 | +4 | 7\nসেনেগাল | 3 | 2 | 0 | 1 | +2 | 6\nমেক্সিকো | 3 | 1 | 1 | 1 | 0 | 4\nকানাডা | 3 | 0 | 0 | 3 | -6 | 0', q: '2' },
       render(d, c) {
-        const { L, CB, P, sec, ph } = c, head = d.head.split('|').map(s => s.trim()), rows = ST.rows(d.rows), q = +ST.enDigits(d.q) || 0;
-        const n = Math.max(1, rows.length), top = 380, rh = Math.min(110, (CB - top - 80) / (n + 1));
+        const { L, CB, P, sec, ph } = c, head = d.head.split('|').map(s => s.trim()), q = +ST.enDigits(d.q) || 0;
+        /* every row gets exactly one cell per column: a row typed with fewer numbers than the header keeps its last
+           number (the points) under the last column and leaves "–" in the ones it skipped, so nothing slides left */
+        const rows = ST.rows(d.rows).map(r => {
+          if (r.length >= head.length || r.length < 2) return r.length > head.length ? r.slice(0, head.length) : [...r, ...Array(head.length - r.length).fill('–')];
+          const mid = r.slice(1, -1); return [r[0], ...mid, ...Array(head.length - r.length).fill('–'), r[r.length - 1]];
+        });
+        const bot = 50 + (c.logoLow || 0), n = Math.max(1, rows.length), top = 380, rh = Math.min(110, (CB - top - bot - 10 * (n + 2)) / (n + 0.8));
         const tbl = `<table class="pt ${L}" style="--rh:${Math.round(rh)}px"><thead><tr><th>#</th>${head.map((h, i) => `<th class="${i ? '' : 'tl'}">${P(h)}</th>`).join('')}</tr></thead>
           <tbody>${rows.map((r, i) => `<tr class="${i < q ? 'q' : ''}"><td class="pos">${P(i + 1)}</td>${r.map((v, j) => `<td class="${j ? (j === r.length - 1 ? 'pts' : '') : 'tl team'}">${j ? '' : (cr => cr ? `<img class="tcrest" src="${cr}" alt="">` : '')(c.crest(v))}${P(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
         return (L === 'glass' ? ph(1, 0, 0, 1080, CB, 'dim') : '')
           + sec('head', `<div class="pt-head" style="${box(60, 120, 960, 230)}">${ph(0, 0, 0, 150, 150, 'crest inl')}<div><div class="xi-team" data-fit="w" data-min=".5">${P(d.title)}</div><div class="band">${P(d.group)}</div></div></div>`)
-          + sec('table', `<div class="pt-wrap" style="${box(50, top, 980, CB - top - 50)}">${tbl}</div>`);
+          + sec('table', `<div class="pt-wrap" style="${box(50, top, 980, CB - top - bot)}">${tbl}</div>`);
       },
     },
 
