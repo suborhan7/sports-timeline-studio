@@ -81,7 +81,7 @@
     const p = { src, w: a.w, h: a.h, fx: a.fx, fy: a.fy, ty: a.ty, alpha: a.alpha, lum: a.lum, dx: 0, dy: 0, zoom: 1, name: keepName || '' };
     (photos[cid] ||= [])[i] = p;
     // a crest the admin uploads is remembered under the team's name
-    if (!keepName && slot.mode === 'logo' && (slot.team || slot.flag)) keepCrest(libName(c, i), src);
+    if (!keepName && slot.mode === 'logo' && (slot.team || slot.flag) && crestLike(a)) keepCrest(libName(c, i), src);
     if (slot.mode === 'logo' && slot.team) ST.logoColor(src).then(col => { if (col) { teamColors[slot.team] = col; render(); } }).catch(() => {});
     render(); buildPhotos();
     if (slotMode(c, i, state.layouts[cid] || Object.keys(c.layouts)[0]) === 'cut' || slot.side) ensureCut(p);
@@ -152,13 +152,34 @@
       await BPG.lib.add(name, await (await fetch(src)).blob());
     } catch (e) {}
   }
+  /* A team's crest is see-through or roughly square. A wide team photo put into the crest spot by mistake is not
+     remembered as that team's logo, so it can't show up on every other card. */
+  const crestLike = a => a.alpha || (a.w / a.h > 0.75 && a.w / a.h < 1.33);
+  /* "লোগো বাংলাদেশ" must match a saved "লোগো বাংলাদেশ" exactly. Before v30 a photo saved simply as "বাংলাদেশ"
+     (a team photo) also matched, and showed instead of the flag. Old wrong saves that are wide photos are skipped. */
+  const isCrestName = n => /^লোগো /.test(n);
+  async function libPick(name) {
+    const r = await BPG.lib.find(name);
+    if (!isCrestName(name)) return r[0] && r[0].score >= 2 ? r[0] : null;
+    for (const x of r) {
+      if (x.score !== 3) break;
+      if (x.blob.type === 'image/png') return x;
+      try { const b = await createImageBitmap(x.blob), ok = crestLike({ w: b.width, h: b.height }); b.close && b.close(); if (ok) return x; } catch (e) {}
+    }
+    return null;
+  }
+  async function forgetCrest(name) {
+    if (!isCrestName(name) || !BPG.lib.ok()) return;
+    try { for (const r of await BPG.lib.find(name)) if (r.score === 3) await BPG.lib.remove(r.id); } catch (e) {}
+    delete faceCache[BPG.lib.norm(name)];
+  }
   const faceCache = {};
   function face(name) {
     if (!name) return '';
     const k = BPG.lib.norm(name);
     if (k in faceCache) return faceCache[k];
     faceCache[k] = '';
-    if (BPG.lib.ok()) BPG.lib.find(name).then(r => { if (r[0] && r[0].score >= 2) { faceCache[k] = URL.createObjectURL(r[0].blob); render(); } }).catch(() => {});
+    if (BPG.lib.ok()) libPick(name).then(x => { if (x) { faceCache[k] = URL.createObjectURL(x.blob); render(); } }).catch(() => {});
     return '';
   }
 
@@ -172,11 +193,12 @@
   const LOGO_W = { stacked: 190, wide: 330, icon: 130 };
   // logo height from its drawing's proportions
   const logoH = (style, w) => { const v = ST_BRAND[style].match(/viewBox="([^"]+)"/)[1].split(/\s+/).map(Number); return w * v[3] / v[2]; };
+  const logoCorner = (c, L) => state.logoStyle === 'off' ? '' : state.logoPos !== 'auto' ? state.logoPos : (auto.key === lookKey() && auto.corner) || ((c.logo && c.logo[L]) || ['tr'])[0];
   function logoHtml(c, L, CB) {
     if (state.logoStyle === 'off') return '';
     const w = LOGO_W[state.logoStyle], svgH = logoH(state.logoStyle, w), m = 44;
     const corners = (c.logo && c.logo[L]) || ['tr'];
-    const corner = state.logoPos !== 'auto' ? state.logoPos : (auto.key === lookKey() && auto.corner) || corners[0];
+    const corner = logoCorner(c, L);
     const x = corner[1] === 'l' ? m : 1080 - m - w, y = corner[0] === 't' ? m - 6 : CB - m - svgH;
     let col = state.logoColor;
     if (col === 'auto') col = (auto.key === lookKey() && auto.color) || theme().logo || 'brand';
@@ -225,7 +247,8 @@
     const crest = name => { const n = String(name || '').trim(); if (!n) return ''; const f = face('লোগো ' + n); if (f) return f; const fl = flagOf(n); return fl ? flagSrc(fl) : ''; };
     // the same, saying which it is: a flag fills its box, a saved crest keeps its own shape
     const crestOf = name => { const n = String(name || '').trim(); if (!n) return null; const f = face('লোগো ' + n); if (f) return { src: f, flag: false }; const fl = flagOf(n); return fl ? { src: flagSrc(fl), flag: true } : null; };
-    const ctx = { L, H: Hh, CB, T, P, sec, ph, box, has: i => !!pics()[i], face, crest, crestOf, t: ST.t };
+    const lc = logoCorner(c, L), ctx = { L, H: Hh, CB, T, P, sec, ph, box, has: i => !!pics()[i], face, crest, crestOf, t: ST.t,
+      logoLow: lc && lc[0] === 'b' ? logoH(state.logoStyle, LOGO_W[state.logoStyle]) + 50 : 0 };
     const f = ST.FONTS[state.hf] || {}, fb = ST.FONTS[state.bf] || {};
     const vars = Object.entries({ bg: th.bg, bg2: th.bg2, ink: th.ink, mute: th.mute, acc: th.acc, acc2: th.acc2, pan: th.pan, pink: th.pink, 'acc-ink': th.accInk || '#111', ...(c.vars || {}) }).map(([k, v]) => `--${k}:${v}`).join(';')
       + `;--hf:'${state.hf}';--hw:${f.w || 700};--hs:${f.stretch || '100%'};--bf:'${state.bf}';--bw:${fb.bw || 500};height:${Hh}px`;
@@ -243,7 +266,7 @@
       if (pics()[i] || !BPG.lib.ok()) return;
       const nm = libName(c, i); if (!nm || libTried[c.id + i] === nm) return;
       libTried[c.id + i] = nm;
-      BPG.lib.find(nm).then(async r => { if (r[0] && r[0].score >= 2 && !pics()[i]) { await setPhoto(c.id, i, await ST.readFile(r[0].blob), nm); say(`লাইব্রেরি থেকে ${nm.replace(/^লোগো /, '')} এর ${nm.startsWith('লোগো ') ? 'লোগো' : 'ছবি'} বসানো হলো ✓`); } }).catch(() => {});
+      libPick(nm).then(async x => { if (x && !pics()[i]) { await setPhoto(c.id, i, await ST.readFile(x.blob), nm); say(`লাইব্রেরি থেকে ${nm.replace(/^লোগো /, '')} এর ${nm.startsWith('লোগো ') ? 'লোগো' : 'ছবি'} বসানো হলো ✓`); } }).catch(() => {});
     });
     $('#caption').value = caption();
     save();
@@ -385,7 +408,7 @@
   $('#photos').addEventListener('click', async e => {
     const c = e.target.dataset.slotClear, s = e.target.dataset.slotSave, k = e.target.dataset.slotCut;
     if (k != null) { const p = pics()[+k]; p.wantCut = !p.wantCut; if (p.wantCut) ensureCut(p, true); render(); buildPhotos(); return; }
-    if (c != null) { pics()[+c] = undefined; libTried[state.card + c] = libName(card(), +c); render(); buildPhotos(); }
+    if (c != null) { const nm = libName(card(), +c); pics()[+c] = undefined; libTried[state.card + c] = nm; if (isCrestName(nm)) { await forgetCrest(nm); say(tr(`${nm.replace(/^লোগো /, '')} এর সেভ করা লোগো মুছে দেওয়া হলো ~ The saved logo for ${nm.replace(/^লোগো /, '')} was removed`)); } render(); buildPhotos(); }
     if (s != null) {
       const p = pics()[+s], name = D()[state.card][card().photos[+s].name];
       const blob = await (await fetch((p.cut || p).src)).blob();
