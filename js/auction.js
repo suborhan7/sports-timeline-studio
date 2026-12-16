@@ -96,7 +96,7 @@
   const leagues = Object.entries(ST.LEAGUES).map(([k, l]) => `${k}=${l.bn} ~ ${l.en}`).join(',') + ',other=অন্য লিগ ~ Other league';
   ST.CARDS.push({
     id: 'auction', name: 'নিলামে বিক্রি ~ Auction sold', icon: '🔨', group: 'cricket',
-    layouts: { spot: 'বড় স্ট্যাম্প ~ Big stamp', ticket: 'নিলামের টিকিট ~ Auction ticket', team: 'দলের রঙে ~ In team colours' },
+    layouts: { ticket: 'নিলামের টিকিট ~ Auction ticket', spot: 'বড় স্ট্যাম্প ~ Big stamp', team: 'দলের রঙে ~ In team colours' },
     logo: { spot: ['tr'], ticket: ['tr'], team: ['tr'] },
     fields: [
       f('league', 'লিগ ~ League', 'select:' + leagues),
