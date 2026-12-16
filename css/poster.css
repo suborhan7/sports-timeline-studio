@@ -710,3 +710,141 @@ table.pt img.tcrest { width: 1.35em; height: 1.35em; border-radius: 50%; object-
 .bk-tl { display: flex; align-items: center; justify-content: center; gap: 24px; max-width: 100%; }
 .bk-head .xi-team { font-size: 96px; min-width: 0; max-width: 100%; line-height: 1.3; }
 .bk-addlogo { position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
+
+/* a league team's own badge standing in for its logo (js/teams.js) */
+.ph.badge img.badge-img { position: absolute; inset: 4%; width: 92%; height: 92%; object-fit: contain; filter: drop-shadow(0 8px 16px rgba(0,0,0,.35)); }
+
+/* ---- auction card (js/auction.js). --tc1/--tc2 are the buying team's colours, --tink the writing on --tc1 ---- */
+.au-head { display: flex; align-items: center; gap: 22px; color: var(--ink); }
+.au-head > b { flex: 1; min-width: 0; font-family: var(--hf); font-weight: 800; font-stretch: var(--hs); font-size: 56px; line-height: 1.1; white-space: nowrap; overflow: hidden; padding-top: 6px; text-transform: uppercase; letter-spacing: .02em; }
+.au-gavel { flex: none; width: 92px; height: 92px; border-radius: 26px; display: grid; place-items: center; background: var(--acc); color: var(--acc-ink, #111); transform: rotate(-6deg); box-shadow: 0 14px 30px rgba(0,0,0,.3); }
+.au-gavel svg { width: 64px; height: 64px; }
+.au-head.on-team { color: var(--tink, #fff); }
+.au-head.on-team .au-gavel { background: var(--tc2, var(--acc)); color: var(--tc1, #111); }
+.au-note { text-align: center; font-size: 26px; color: var(--mute); letter-spacing: .02em; }
+.au-note.on-team { color: color-mix(in srgb, var(--tink, #fff) 75%, transparent); }
+.au-cut { overflow: visible; }
+.au-from { display: flex; align-items: center; gap: 16px; font-size: 32px; font-weight: 600; color: var(--mute); white-space: nowrap; }
+.au-from > span { display: flex; align-items: center; gap: 14px; flex: none; }
+.au-from > span i { width: 10px; height: 10px; border-radius: 50%; background: var(--acc); flex: none; }
+.ph.au-flag { border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 8px 20px rgba(0,0,0,.3); }
+.ph.au-flag.flag img.flag-img { width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
+.au-name { color: var(--ink); font-size: 96px; }
+.au-tag { display: flex; }
+.au-tag span { background: color-mix(in srgb, var(--acc) 16%, transparent); color: var(--acc); border-left: 6px solid var(--acc); padding: 8px 20px 4px; border-radius: 0 14px 14px 0; font-size: 30px; font-weight: 700; line-height: 1.25; }
+.light .au-tag span { color: var(--ink); }
+.au-x { display: inline-flex; align-items: center; background: var(--acc); color: var(--acc-ink, #111); border-radius: 40px; padding: 8px 22px 4px; font-size: 28px; font-weight: 800; white-space: nowrap; }
+.au-price { display: flex; align-items: baseline; justify-content: center; gap: 12px; white-space: nowrap; overflow: hidden; font-size: 150px; }
+.au-price b { font-family: var(--hf); font-weight: 800; font-stretch: var(--hs); line-height: 1; padding-top: .08em; }
+.au-price > span { display: flex; align-items: baseline; gap: 12px; }
+.au-price small { font-size: .3em; font-weight: 800; }
+.au-wm { position: absolute; font-family: 'Arial Black', Arial, sans-serif; font-weight: 900; line-height: .8; white-space: nowrap; pointer-events: none; color: transparent; -webkit-text-stroke: 3px color-mix(in srgb, var(--tink, #fff) 28%, transparent); }
+
+/* spot: stamp, team slab behind the player, the deal at the bottom */
+.au-stamp { display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; transform: rotate(-5deg); transform-origin: left center; }
+.au-stamp b { flex: none; display: block; max-width: 100%; font-family: var(--hf); font-weight: 800; font-stretch: var(--hs); font-size: 132px; line-height: 1; padding: 22px 34px 4px; color: var(--acc); border: 9px solid var(--acc); border-radius: 22px; white-space: nowrap; overflow: hidden;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--acc) 25%, transparent), 0 20px 50px rgba(0,0,0,.35); background: color-mix(in srgb, var(--bg) 60%, transparent); }
+.au-stamp.sub b { font-size: 96px; padding: 18px 30px 2px; }
+.au-stamp small, .au-rubber small { font-size: 26px; font-weight: 800; letter-spacing: .12em; color: var(--acc); margin: 10px 0 0 10px; }
+.au-stamp.unsold b, .au-rubber.unsold b { color: #ff4d5e; border-color: #ff4d5e; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+.au-slab { border-radius: 46px; transform: rotate(5deg); overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.4);
+  background: repeating-linear-gradient(135deg, transparent 0 34px, rgba(255,255,255,.06) 34px 36px), linear-gradient(160deg, var(--tc1, var(--acc2)), color-mix(in srgb, var(--tc1, var(--acc2)) 55%, #000)); }
+.au-slab::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 14px; background: var(--tc2, var(--acc)); }
+.au-slab .au-wm { right: -18px; bottom: 30px; font-size: 300px; transform: rotate(-90deg) translate(100%, 0); transform-origin: right bottom; }
+.au-who { display: flex; flex-direction: column; gap: 14px; justify-content: flex-end; }
+.au-who .au-name { flex: 0 1 auto; min-height: 0; }
+.au-line { display: flex; align-items: center; gap: 16px; }
+.au-base { font-size: 40px; font-weight: 800; font-family: var(--hf); color: var(--ink); background: color-mix(in srgb, var(--pan) 85%, transparent); border-radius: 40px; padding: 8px 26px 2px; white-space: nowrap; }
+.au-base small { font-family: var(--bf); font-size: 24px; font-weight: 600; color: var(--mute); margin-right: 6px; }
+.au-deal { display: flex; border-radius: 34px; overflow: hidden; box-shadow: 0 30px 70px rgba(0,0,0,.45); }
+.au-team { flex: 1.05; min-width: 0; display: flex; align-items: center; padding: 0 26px; color: var(--tink, #fff);
+  background: linear-gradient(120deg, var(--tc1, var(--acc2)), color-mix(in srgb, var(--tc1, var(--acc2)) 70%, #000)); border-right: 10px solid var(--tc2, var(--acc)); }
+.au-buyer { display: flex; align-items: center; gap: 22px; width: 100%; min-width: 0; }
+.au-buyer > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.au-buyer small { font-size: 24px; font-weight: 700; letter-spacing: .1em; opacity: .85; }
+.au-buyer b { font-family: var(--hf); font-weight: 800; font-stretch: var(--hs); font-size: 58px; line-height: 1.15; white-space: nowrap; overflow: hidden; }
+.au-sold { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 6px 24px 0; background: #0d0f1c; color: #fff; }
+.au-sold > small { font-size: 26px; font-weight: 700; letter-spacing: .14em; color: var(--acc); margin-bottom: -6px; }
+.au-sold .au-price { width: 100%; font-size: 136px; }
+.au-deal.cold .au-sold .au-price { font-size: 92px; }
+.au-none { font-family: var(--hf); font-weight: 800; font-size: 54px; width: 100%; text-align: center; }
+.au-deal.cold .au-team { background: #2a2d3a; border-right: 0; color: #fff; }
+
+/* ticket: an auction lot ticket with a perforated tear line */
+.au-ticket { border-radius: 36px; background: #fdfdfb; color: #12131c; box-shadow: 0 40px 90px rgba(0,0,0,.45);
+  -webkit-mask: radial-gradient(circle 26px at 0 var(--cut), transparent 25px, #000 26px) left / 51% 100% no-repeat, radial-gradient(circle 26px at 100% var(--cut), transparent 25px, #000 26px) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 26px at 0 var(--cut), transparent 25px, #000 26px) left / 51% 100% no-repeat, radial-gradient(circle 26px at 100% var(--cut), transparent 25px, #000 26px) right / 51% 100% no-repeat; }
+.au-ticket > * { position: absolute; }
+.au-pic { border-radius: 24px; overflow: hidden; background: repeating-linear-gradient(135deg, transparent 0 30px, rgba(255,255,255,.07) 30px 32px), radial-gradient(70% 80% at 50% 100%, color-mix(in srgb, var(--tc2, var(--acc)) 45%, transparent), transparent 70%), linear-gradient(160deg, var(--tc1, var(--acc2)), color-mix(in srgb, var(--tc1, var(--acc2)) 50%, #000)); }
+.au-pic > .ph { position: absolute; }
+.au-pic .au-wm { left: 26px; top: 24px; font-size: 190px; }
+.au-pic .au-tag { position: absolute; left: 0; bottom: 22px; }
+.au-pic .au-tag span { background: #12131c; color: #fff; border-left-color: var(--tc2, var(--acc)); font-size: 28px; }
+.au-perf { left: 44px; right: 44px; height: 0; border-top: 5px dashed #c9cbd6; }
+.au-rubber { right: 46px; top: 46px; display: flex; flex-direction: column; align-items: center; transform: rotate(-11deg); }
+.au-rubber b { font-family: var(--hf); font-weight: 800; font-stretch: var(--hs); font-size: 96px; line-height: 1; padding: 18px 30px 0; color: #fff; background: #e8253f; border: 6px solid #fff; border-radius: 18px; box-shadow: 0 0 0 6px #e8253f, 0 20px 40px rgba(0,0,0,.35); white-space: nowrap; }
+.au-rubber.rtm b { background: #1460f0; box-shadow: 0 0 0 6px #1460f0, 0 20px 40px rgba(0,0,0,.35); }
+.au-rubber.unsold b { background: #3a3d4a; box-shadow: 0 0 0 6px #3a3d4a, 0 20px 40px rgba(0,0,0,.35); color: #fff; border-color: #fff; }
+.au-rubber small { color: #fff; background: #12131c; padding: 4px 14px 0; border-radius: 8px; margin: 14px 0 0; }
+.au-info { display: flex; flex-direction: column; gap: 16px; }
+.au-nm { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.au-nm .au-from { color: #5b5f73; font-size: 30px; }
+.au-nm .au-name { width: 100%; color: #12131c; font-size: 92px; line-height: 1.15; text-align: center; }
+.au-row { flex: none; height: var(--rowH, 140px); display: flex; gap: 14px; }
+.au-cell { flex: 1; min-width: 0; border-radius: 22px; background: #eef0f5; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 18px 0; gap: 0; overflow: hidden; line-height: 1.15; }
+.au-cell > small { font-size: 24px; font-weight: 700; letter-spacing: .12em; color: #6b6f83; }
+.au-cell > b { font-family: var(--hf); font-weight: 800; font-stretch: var(--hs); font-size: calc(var(--rowH, 140px) * .44); line-height: 1.1; white-space: nowrap; max-width: 100%; overflow: hidden; }
+.au-cell .au-x { font-size: 22px; padding: 6px 16px 2px; margin-top: 4px; }
+.au-cell.hot { flex: 1.45; background: linear-gradient(120deg, var(--tc1, var(--acc2)), color-mix(in srgb, var(--tc1, var(--acc2)) 65%, #000)); color: var(--tink, #fff); }
+.au-cell.hot > small { color: inherit; opacity: .85; }
+.au-cell.hot .au-price { width: 100%; font-size: calc(var(--rowH, 140px) * .72); margin-top: -6px; }
+.au-ticket.sm .au-cell > small { font-size: 20px; }
+.au-ticket.sm .au-cell .au-x { font-size: 18px; padding: 4px 12px 1px; margin-top: 0; }
+.au-ticket.sm .au-band .au-buyer b { font-size: 40px; }
+.au-ticket.sm .au-band .au-buyer small { font-size: 19px; }
+.au-ticket.sm .au-nm .au-name { font-size: 76px; }
+.au-cell.cold { background: #2a2d3a; color: #fff; }
+.au-band { flex: none; height: var(--bandH, 100px); border-radius: 22px; background: #12131c; color: #fff; display: flex; align-items: center; padding: 0 24px; border-left: 12px solid var(--tc1, var(--acc2)); }
+.au-band .au-buyer b { font-size: 50px; }
+
+/* team: the whole poster in the team's colours */
+.au-full { overflow: hidden; background: repeating-linear-gradient(120deg, transparent 0 60px, rgba(255,255,255,.05) 60px 64px),
+  radial-gradient(80% 60% at 20% 80%, color-mix(in srgb, var(--tc2, var(--acc)) 38%, transparent), transparent 70%),
+  linear-gradient(165deg, var(--tc1, var(--acc2)), color-mix(in srgb, var(--tc1, var(--acc2)) 45%, #000)); }
+.au-full .au-wm { right: -30px; top: 40%; font-size: 420px; opacity: .55; }
+.au-ghost { font-family: var(--hf); font-weight: 800; font-stretch: var(--hs); font-size: 400px; line-height: 1; text-align: left; white-space: nowrap; overflow: hidden; padding-top: .06em;
+  color: transparent; -webkit-text-stroke: 4px color-mix(in srgb, var(--tink, #fff) 45%, transparent); }
+.au-side { display: flex; flex-direction: column; align-items: flex-end; text-align: right; gap: 8px; color: var(--tink, #fff); }
+.au-side > * { flex: none; }
+.au-side.sm { gap: 2px; }
+.au-side.sm .au-chip { font-size: 34px; padding: 8px 22px 0; margin: 4px 0; }
+.au-side.sm .au-tn { font-size: 46px; }
+.au-side.sm .au-k { font-size: 20px; margin-top: 4px; }
+.au-side.sm .au-v { font-size: 44px; }
+.au-side.sm .au-price.big { font-size: 100px; margin-top: -4px; }
+.au-side.sm .au-x { font-size: 22px; padding: 6px 16px 2px; }
+.au-chip { font-family: var(--hf); font-weight: 800; font-size: 44px; padding: 10px 28px 2px; border-radius: 14px; background: var(--tc2, var(--acc)); color: var(--tc1, #111); transform: rotate(-3deg); margin: 6px 0 6px; white-space: nowrap; }
+.au-chip small { font-size: 22px; letter-spacing: .08em; }
+.au-chip.unsold { background: #ff4d5e; color: #fff; }
+.au-tn { font-family: var(--hf); font-weight: 800; font-stretch: var(--hs); font-size: 58px; line-height: 1.15; width: 100%; white-space: nowrap; overflow: hidden; }
+.au-k { font-size: 24px; font-weight: 700; letter-spacing: .14em; opacity: .8; margin-top: 8px; }
+.au-v { font-family: var(--hf); font-weight: 800; font-size: 56px; line-height: 1.1; width: 100%; white-space: nowrap; overflow: hidden; }
+.au-price.big { justify-content: flex-end; width: 100%; font-size: 140px; margin-top: -10px; }
+.au-side .au-x { background: var(--tink, #fff); color: var(--tc1, #111); }
+.au-bar { display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 0 56px; color: #fff;
+  background: linear-gradient(90deg, rgba(8,9,16,.92), rgba(8,9,16,.78)); border-top: 8px solid var(--tc2, var(--acc)); }
+.au-bar .au-name { color: #fff; font-size: 92px; line-height: 1.1; }
+.au-bar .au-from { color: rgba(255,255,255,.8); }
+.au-bar .au-tag { position: absolute; right: 40px; top: -34px; }
+.au-bar .au-tag span { background: var(--tc2, var(--acc)); color: var(--tc1, #111); border: 0; border-radius: 12px; padding: 8px 20px 4px; font-size: 26px; }
+table.pt img.tcrest.badge { border-radius: 0; object-fit: contain; box-shadow: none; }
+/* photo: a full photo (not cut out) fading into the poster */
+.au-fade { background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--bg) 55%, transparent) 45%, var(--bg) 92%); }
+.light .au-fade { background: linear-gradient(180deg, transparent, rgba(0,0,0,.4) 45%, rgba(0,0,0,.5) 82%, var(--bg)); }
+.au-head.on-photo { color: #fff; text-shadow: 0 2px 16px rgba(0,0,0,.6); }
+.au-who.on-photo { justify-content: flex-end; gap: 6px; }
+.au-who.on-photo .au-name { color: #fff; text-shadow: 0 4px 24px rgba(0,0,0,.5); font-size: 104px; line-height: 1.15; }
+.au-who.on-photo .au-from { color: rgba(255,255,255,.88); text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+.au-on .au-base { color: #fff; background: rgba(8,9,16,.62); }
+.au-on .au-base small { color: rgba(255,255,255,.75); }
+.au-on .au-tag span { color: #fff; background: rgba(8,9,16,.6); }

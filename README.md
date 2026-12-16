@@ -6,13 +6,13 @@ Plain HTML, CSS and JavaScript: no build step, no server, no account. Everything
 
 **Live:** https://suborhan7.github.io/sports-timeline-studio/ (after GitHub Pages is on, see below). On a phone, open it and use *Add to Home Screen* so it opens like an app.
 
-## Cards (45)
+## Cards (46)
 
 The picker has shelves. Every card has two or three designs.
 
 | Shelf | Cards |
 | --- | --- |
-| ক্রিকেট (cricket) | Cricket score, fifty, century, knock (X off Y, with a DUCK stamp on 0), big knock (bold), wicket, five-for, brilliant over, expensive over (ball by ball), score update, innings break (target worked out), match result + player of the match, result (bold), recent form (bar chart, 50+ highlighted), toss |
+| ক্রিকেট (cricket) | Auction sold / RTM / unsold (auction ticket, big stamp, the whole poster in the team's colours, or a full photo without cut-out; IPL, PSL, LPL, BPL, SA20, ILT20 teams preset, "x times the base price" worked out), cricket score, fifty, century, knock (X off Y, with a DUCK stamp on 0), big knock (bold), wicket, five-for, brilliant over, expensive over (ball by ball), score update, innings break (target worked out), match result + player of the match, result (bold), recent form (bar chart, 50+ highlighted), toss |
 | টেস্ট (Test) | Test hundred, Test fifty, Test five-for, stumps / lunch / tea (two innings), Test result with series line |
 | ফুটবল (football) | Football score, football XI on the pitch (24 formations; 3D pitch, square photo cards or shirt board; "LW: name" sets a position), goal, result (bold), red card, player rating (gauge), transfer (crest → crest), match day |
 | খবর ও সাধারণ (news & general) | Instant news, breaking news, quote, did you know?, status (in the XI, ruled out…), hot take, record / achievement, photo frame |
@@ -32,6 +32,7 @@ The switch at the top turns the studio panel and the poster to English (labels, 
 - **Photos find their place.** *সব ছবি একসাথে দিন* (or drop / paste pictures on the poster) looks at each picture: a crest goes to a logo slot, a player to the cut-out slot, a match photo to the photo slot.
 - **Background removal** for player photos (AI in the browser; needs internet the first time to download the model). Any other photo has its own *✂ ব্যাকগ্রাউন্ড সরাও* button.
 - **Country flags**: type a national team's name (Bangla or English, e.g. আর্জেন্টিনা / Argentina) and its flag fills the empty logo slot. Club crests still need an upload. Every country has a flag (flag-icons, MIT, in `flags/`); names in Bangla and English are in `js/flags.js`, and a name with a suffix such as অনূর্ধ্ব ১৫ still matches.
+- **League teams**: every IPL, PSL, LPL, BPL, SA20 and ILT20 team is preset in `js/teams.js` (Bangla and English names, short codes like MI / সিএসকে, colours). Type a team in any spelling and its colours fill the auction card and its own badge (a shield with its code, drawn by the studio) shows until the real logo is uploaded. Real franchise logos are not shipped (trademarks): upload one once and it is saved under the team's name and used on every card after that, whichever spelling is typed.
 - **Crests** on a plain white/black background get that background removed, and their colour feeds the *দলের রং* theme.
 - **News photos are cropped around the people** (detail + skin tone focus) and never cut off the top of a head.
 - **Text always fits**: long headlines and lists shrink to their box. `*word*` colours a word.
@@ -68,6 +69,8 @@ Settings → Pages → Source: *Deploy from a branch*, Branch: `main`, Folder: `
 | File | What it is |
 | --- | --- |
 | `js/cards.js`, `js/cards2.js` | The cards: fields, photo slots, layouts and how each one is drawn. New cards go here. |
+| `js/teams.js` | League teams: names, codes, colours and the stand-in badges |
+| `js/auction.js` | The auction card |
 | `js/i18n.js` | Bangla / English: panel words and English example text |
 | `css/poster.css` | The poster look (themes come in as CSS variables) |
 | `js/core.js` | Themes, fonts, logo colours, Bangla text helpers, photo analysis and placement, cut-out, crest cleanup, font embedding for the PNG |
