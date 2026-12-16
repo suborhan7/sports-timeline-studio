@@ -144,11 +144,14 @@
   const libName = (c, i) => { const s = c.photos[i], d = D()[c.id];
     if (s.name) return d[s.name] || '';
     const t = s.mode === 'logo' && (s.team || s.flag) ? String(teamName(s, d) || '').trim() : '';
-    return t ? 'লোগো ' + t : ''; };
+    // a league team is kept under one name however it was typed (MI, Mumbai Indians, মুম্বাই…)
+    return t ? 'লোগো ' + ST.teamKey(t, d.league) : ''; };
+  // the names a crest may already be saved under: the one asked for, then a league team's Bangla and English names
+  const crestNames = name => { const raw = name.replace(/^লোগো /, ''); return [...new Set([name, ...ST.teamNames(raw).map(n => 'লোগো ' + n)])]; };
   async function keepCrest(name, src) {
     if (!name || !BPG.lib.ok()) return;
     try {
-      for (const r of await BPG.lib.find(name)) if (r.score === 3) await BPG.lib.remove(r.id);
+      for (const n of crestNames(name)) for (const r of await BPG.lib.find(n)) if (r.score === 3) await BPG.lib.remove(r.id);
       await BPG.lib.add(name, await (await fetch(src)).blob());
     } catch (e) {}
   }
@@ -159,9 +162,8 @@
      (a team photo) also matched, and showed instead of the flag. Old wrong saves that are wide photos are skipped. */
   const isCrestName = n => /^লোগো /.test(n);
   async function libPick(name) {
-    const r = await BPG.lib.find(name);
-    if (!isCrestName(name)) return r[0] && r[0].score >= 2 ? r[0] : null;
-    for (const x of r) {
+    if (!isCrestName(name)) { const r = await BPG.lib.find(name); return r[0] && r[0].score >= 2 ? r[0] : null; }
+    for (const n of crestNames(name)) for (const x of await BPG.lib.find(n)) {
       if (x.score !== 3) break;
       if (x.blob.type === 'image/png') return x;
       try { const b = await createImageBitmap(x.blob), ok = crestLike({ w: b.width, h: b.height }); b.close && b.close(); if (ok) return x; } catch (e) {}
@@ -170,7 +172,7 @@
   }
   async function forgetCrest(name) {
     if (!isCrestName(name) || !BPG.lib.ok()) return;
-    try { for (const r of await BPG.lib.find(name)) if (r.score === 3) await BPG.lib.remove(r.id); } catch (e) {}
+    try { for (const n of crestNames(name)) for (const r of await BPG.lib.find(n)) if (r.score === 3) await BPG.lib.remove(r.id); } catch (e) {}
     delete faceCache[BPG.lib.norm(name)];
   }
   const faceCache = {};
@@ -186,7 +188,9 @@
   function theme() {
     const t = ST.THEMES[state.theme] || ST.THEMES.green;
     if (!t.auto) return t;
-    return ST.teamTheme(teamColors[1] || '#1d5238', teamColors[2]);
+    // a league team typed on the card brings its own colours until a crest is uploaded
+    const d = D()[card().id] || {}, tc = n => { const x = ST.teamOf(n, d.league); return x && x.c[0]; };
+    return ST.teamTheme(teamColors[1] || tc(d.t1 ?? d.team ?? d.winner) || '#1d5238', teamColors[2] || tc(d.t2 ?? d.opp ?? d.loser));
   }
 
   let auto = { corner: null, color: null, key: '' };   // what the logo probe decided for this look
@@ -236,6 +240,9 @@
       const shape = cls.includes('crest') ? 'crest' : '';
       const fl = !p && mode === 'logo' && flagOf(teamName(s, D()[c.id]));
       if (fl) return `<div class="ph logo flag ${shape} ${cls}" style="${box(x, y, w, h)}"><img class="flag-img" data-slot="${i}" src="${flagSrc(fl)}" decoding="sync" alt=""></div>`;
+      // a league team with no uploaded logo yet: its own colour badge
+      const bd = !p && mode === 'logo' && (s.team || s.flag) && ST.teamBadge(ST.teamOf(teamName(s, D()[c.id]), D()[c.id].league));
+      if (bd) return `<div class="ph logo badge ${shape} ${cls}" style="${box(x, y, w, h)}"><img class="badge-img" data-slot="${i}" src="${bd}" decoding="sync" alt=""></div>`;
       if (!p) return `<div class="ph ${mode} ${shape} ${cls} empty" style="${box(x, y, w, h)}"><div class="ph-hint" data-slot="${i}">📷<br>${ST.esc(tr(s.label).replace(/\s*\(.*\)/, ''))}</div></div>`;
       const q = shown(p, mode), as = mode === 'cut' && q === p && !p.alpha ? 'scene' : mode;
       // a photo moved or zoomed out inside its frame: a soft blurred copy fills the frame, so there is never an empty strip
@@ -244,10 +251,11 @@
     };
     const sec = (key, html, on = true) => on ? `<div class="mv" data-move="${key}">${html}</div>` : '';
     // a team's small crest: one saved in the photo library ("লোগো <team>"), else the country's flag, else nothing
-    const crest = name => { const n = String(name || '').trim(); if (!n) return ''; const f = face('লোগো ' + n); if (f) return f; const fl = flagOf(n); return fl ? flagSrc(fl) : ''; };
+    const lg = (D()[c.id] || {}).league;
+    const crest = name => { const n = String(name || '').trim(); if (!n) return ''; const f = face('লোগো ' + ST.teamKey(n, lg)); if (f) return f; const fl = flagOf(n); return fl ? flagSrc(fl) : ST.teamBadge(ST.teamOf(n, lg)); };
     // the same, saying which it is: a flag fills its box, a saved crest keeps its own shape
-    const crestOf = name => { const n = String(name || '').trim(); if (!n) return null; const f = face('লোগো ' + n); if (f) return { src: f, flag: false }; const fl = flagOf(n); return fl ? { src: flagSrc(fl), flag: true } : null; };
-    const lc = logoCorner(c, L), ctx = { L, H: Hh, CB, T, P, sec, ph, box, has: i => !!pics()[i], face, crest, crestOf, t: ST.t,
+    const crestOf = name => { const n = String(name || '').trim(); if (!n) return null; const f = face('লোগো ' + ST.teamKey(n, lg)); if (f) return { src: f, flag: false }; const fl = flagOf(n); if (fl) return { src: flagSrc(fl), flag: true }; const b = ST.teamBadge(ST.teamOf(n, lg)); return b ? { src: b, flag: false, badge: true } : null; };
+    const lc = logoCorner(c, L), ctx = { L, H: Hh, CB, T, P, sec, ph, box, has: i => !!pics()[i], face, crest, crestOf, t: ST.t, teamColor: i => teamColors[i],
       logoLow: lc && lc[0] === 'b' ? logoH(state.logoStyle, LOGO_W[state.logoStyle]) + 50 : 0 };
     const f = ST.FONTS[state.hf] || {}, fb = ST.FONTS[state.bf] || {};
     const vars = Object.entries({ bg: th.bg, bg2: th.bg2, ink: th.ink, mute: th.mute, acc: th.acc, acc2: th.acc2, pan: th.pan, pink: th.pink, 'acc-ink': th.accInk || '#111', ...(c.vars || {}) }).map(([k, v]) => `--${k}:${v}`).join(';')
@@ -365,6 +373,9 @@
       label = tr(label);
       if (type.startsWith('select:')) return `<label>${label}<select data-f="${k}">${type.slice(7).split(',').map(o => { const [v, t] = o.split('='); return `<option value="${v}">${tr(t)}</option>`; }).join('')}</select></label>`;
       if (type === 'area') return `<label>${label}<textarea data-f="${k}" rows="${rows || 3}"></textarea></label>`;
+      // a team box offers the chosen league's teams (any other name can still be typed)
+      if (type === 'team') { const lg = ST.LEAGUES[d.league], ts = lg ? lg.teams : Object.values(ST.LEAGUES).flatMap(l => l.teams);
+        return `<label>${label}<input data-f="${k}" list="dl-${k}" autocomplete="off"><datalist id="dl-${k}">${ts.map(t => `<option value="${ST.esc(ST.lang === 'en' ? t.en : t.bn)}">${ST.esc(t.k)}</option>`).join('')}</datalist></label>`; }
       return `<label>${label}<input data-f="${k}"></label>`;
     }).join('') + `<button type="button" class="small" id="resetText">${tr('উদাহরণের লেখা ফেরাও ~ Bring back the example text')}</button>`;
     $$('[data-f]', $('#fields')).forEach(i => { i.value = d[i.dataset.f] ?? ''; });
@@ -384,7 +395,7 @@
     back.forEach(k => { delete hid[k]; }); render(); StudioEdit.commit();
     say(tr('লুকানো অংশটা আবার পোস্টারে দেখানো হলো ✓ ~ That part was hidden; it is back on the poster ✓'));
   }
-  $('#fields').addEventListener('change', e => { const i = e.target.closest('select[data-f]'); if (!i) return; D()[state.card][i.dataset.f] = i.value; render(); });
+  $('#fields').addEventListener('change', e => { const i = e.target.closest('select[data-f]'); if (!i) return; D()[state.card][i.dataset.f] = i.value; if (i.dataset.f === 'league') buildForm(); render(); });
   $('#fields').addEventListener('click', e => { if (e.target.id !== 'resetText') return; D()[state.card] = { ...sample(card()) }; buildForm(); render(); });
   $('#layout').addEventListener('change', e => { state.layouts[state.card] = e.target.value; render(); buildPhotos(); StudioEdit.reset(); });
 

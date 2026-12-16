@@ -464,7 +464,7 @@
         });
         const bot = 50 + (c.logoLow || 0), n = Math.max(1, rows.length), top = 380, rh = Math.min(110, (CB - top - bot - 10 * (n + 2)) / (n + 0.8));
         const tbl = `<table class="pt ${L}" style="--rh:${Math.round(rh)}px"><thead><tr><th>#</th>${head.map((h, i) => `<th class="${i ? '' : 'tl'}">${P(h)}</th>`).join('')}</tr></thead>
-          <tbody>${rows.map((r, i) => `<tr class="${i < q ? 'q' : ''}"><td class="pos">${P(i + 1)}</td>${r.map((v, j) => `<td class="${j ? (j === r.length - 1 ? 'pts' : '') : 'tl team'}">${j ? '' : (cr => cr ? `<img class="tcrest" src="${cr}" alt="">` : '')(c.crest(v))}${P(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+          <tbody>${rows.map((r, i) => `<tr class="${i < q ? 'q' : ''}"><td class="pos">${P(i + 1)}</td>${r.map((v, j) => `<td class="${j ? (j === r.length - 1 ? 'pts' : '') : 'tl team'}">${j ? '' : (cr => cr ? `<img class="tcrest${cr.startsWith('data:image/svg') ? ' badge' : ''}" src="${cr}" alt="">` : '')(c.crest(v))}${P(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
         return (L === 'glass' ? ph(1, 0, 0, 1080, CB, 'dim') : '')
           + sec('head', `<div class="pt-head" style="${box(60, 120, 960, 230)}">${ph(0, 0, 0, 150, 150, 'crest inl')}<div><div class="xi-team" data-fit="w" data-min=".5">${P(d.title)}</div><div class="band">${P(d.group)}</div></div></div>`)
           + sec('table', `<div class="pt-wrap" style="${box(50, top, 980, CB - top - bot)}">${tbl}</div>`);
