@@ -12,7 +12,7 @@ The picker has shelves. Every card has two or three designs.
 
 | Shelf | Cards |
 | --- | --- |
-| ক্রিকেট (cricket) | Auction sold / RTM / unsold (big stamp, auction ticket or the whole poster in the team's colours; IPL, PSL, LPL, BPL, SA20, ILT20 teams preset, "x times the base price" worked out), cricket score, fifty, century, knock (X off Y, with a DUCK stamp on 0), big knock (bold), wicket, five-for, brilliant over, expensive over (ball by ball), score update, innings break (target worked out), match result + player of the match, result (bold), recent form (bar chart, 50+ highlighted), toss |
+| ক্রিকেট (cricket) | Auction sold / RTM / unsold (auction ticket, big stamp, the whole poster in the team's colours, or a full photo without cut-out; IPL, PSL, LPL, BPL, SA20, ILT20 teams preset, "x times the base price" worked out), cricket score, fifty, century, knock (X off Y, with a DUCK stamp on 0), big knock (bold), wicket, five-for, brilliant over, expensive over (ball by ball), score update, innings break (target worked out), match result + player of the match, result (bold), recent form (bar chart, 50+ highlighted), toss |
 | টেস্ট (Test) | Test hundred, Test fifty, Test five-for, stumps / lunch / tea (two innings), Test result with series line |
 | ফুটবল (football) | Football score, football XI on the pitch (24 formations; 3D pitch, square photo cards or shirt board; "LW: name" sets a position), goal, result (bold), red card, player rating (gauge), transfer (crest → crest), match day |
 | খবর ও সাধারণ (news & general) | Instant news, breaking news, quote, did you know?, status (in the XI, ruled out…), hot take, record / achievement, photo frame |

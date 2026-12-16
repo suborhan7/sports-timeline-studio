@@ -4,7 +4,8 @@
    and "x times the base price" is worked out from the two prices (কোটি, লাখ, million, k all understood).
 
    Three looks: spot (big SOLD stamp and the player on a team-coloured slab), ticket (an auction lot ticket with the
-   photo on top) and team (the whole poster in the team's colours with the price as a giant outline). */
+   photo on top), team (the whole poster in the team's colours with the price as a giant outline) and photo (the
+   player's full photo, not cut out, across the top). */
 (function () {
   const ST = window.ST;
   const box = (x, y, w, h) => `left:${Math.round(x)}px;top:${Math.round(y)}px;width:${Math.round(w)}px;height:${Math.round(h)}px`;
@@ -79,11 +80,22 @@
         + foot.replace('au-note', 'au-note on-team').replace('style="', `style="${tv}`);
     }
 
-    // spot
+    // spot and photo share the deal panel at the bottom
     const dealY = CB - 300;
     const deal = sold
       ? `<div class="au-deal" style="${box(40, dealY, 1000, 214)};${tv}"><div class="au-team">${buyer(150)}</div><div class="au-sold"><small>${t('বিক্রির দাম', 'SOLD FOR')}</small>${priceHtml()}</div></div>`
       : `<div class="au-deal cold" style="${box(40, dealY, 1000, 214)};${tv}"><div class="au-sold"><small>${t('বেস প্রাইস', 'BASE PRICE')}</small><div class="au-price" data-fit="w" data-min=".4"><span><b>${P(d.base)}</b></span></div></div><div class="au-team"><b class="au-none">${t('কোনো দল কেনেনি', 'NO BIDS')}</b></div></div>`;
+    if (L === 'photo') {
+      // a full photo (not cut out) across the top, fading into the poster; nothing important sits on the face
+      const pB = dealY + 60, whoY = dealY - 250;
+      return ph(0, 0, 0, 1080, pB, 'au-full-ph') + `<div class="au-fade" style="${box(0, pB * 0.38, 1080, pB * 0.62 + 2)}"></div>`
+        + head.replace('au-head', 'au-head on-photo')
+        + sec('stamp', `<div class="au-rubber ${st}" style="${box(56, 168, 460, 170)};right:auto;top:168px;align-items:flex-start;transform:rotate(-6deg)"><b>${word}</b>${wordSub ? `<small>${wordSub}</small>` : ''}</div>`)
+        + sec('player', `<div class="au-who on-photo" style="${box(56, whoY, 968, 170)}">${from}<div class="xi-team au-name" data-fit="w" data-min=".35">${P(d.player)}</div></div>`)
+        + sec('tag', `<div class="au-on" style="${box(56, whoY - 62, 968, 56)}">${tag}</div>`, !!tag)
+        + sec('base', `<div class="au-line au-on" style="${box(56, dealY - 76, 968, 62)}">${sold ? baseLine + xLine : ''}</div>`, sold && (has(d.base) || !!x))
+        + sec('deal', deal) + foot;
+    }
     return `<div class="au-slab" style="${box(520, 158, 500, dealY - 120)};${tv}"><b class="au-wm">${code}</b></div>`
       + ph(0, 420, 130, 660, dealY - 70, 'au-cut')
       + head
@@ -96,8 +108,8 @@
   const leagues = Object.entries(ST.LEAGUES).map(([k, l]) => `${k}=${l.bn} ~ ${l.en}`).join(',') + ',other=অন্য লিগ ~ Other league';
   ST.CARDS.push({
     id: 'auction', name: 'নিলামে বিক্রি ~ Auction sold', icon: '🔨', group: 'cricket',
-    layouts: { ticket: 'নিলামের টিকিট ~ Auction ticket', spot: 'বড় স্ট্যাম্প ~ Big stamp', team: 'দলের রঙে ~ In team colours' },
-    logo: { spot: ['tr'], ticket: ['tr'], team: ['tr'] },
+    layouts: { ticket: 'নিলামের টিকিট ~ Auction ticket', spot: 'বড় স্ট্যাম্প ~ Big stamp', team: 'দলের রঙে ~ In team colours', photo: 'ফুল ছবি (কাট-আউট ছাড়া) ~ Full photo (no cut-out)' },
+    logo: { spot: ['tr'], ticket: ['tr'], team: ['tr'], photo: ['tr'] },
     fields: [
       f('league', 'লিগ ~ League', 'select:' + leagues),
       f('status', 'ফল ~ Result', 'select:sold=বিক্রি ~ Sold,rtm=আরটিএম (রাইট টু ম্যাচ) ~ RTM (right to match),unsold=অবিক্রীত ~ Unsold'),
@@ -112,7 +124,7 @@
       f('note', 'নিচের ছোট লেখা (খালি থাকলে লিগের মুদ্রা) ~ Small print (empty: the league\'s currency)'),
     ],
     photos: [
-      { label: 'খেলোয়াড়ের ছবি ~ Player photo', mode: 'cut', name: 'player' },
+      { label: 'খেলোয়াড়ের ছবি ~ Player photo', mode: 'cut', name: 'player', modes: { photo: 'scene' } },
       { label: 'দলের লোগো (একবার দিলে মনে থাকবে) ~ Team logo (remembered after one upload)', mode: 'logo', team: 1 },
       { label: 'দেশের পতাকা (নিজে বসে) ~ Country flag (comes by itself)', mode: 'logo', flag: 'country' },
     ],
